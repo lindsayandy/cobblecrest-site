@@ -46,3 +46,48 @@ nav: home
     </div>
   </div>
 </section>
+
+<section class="band band-sunken" id="news">
+  <div class="wrap">
+    <div class="prose">
+      <span class="eyebrow">By email</span>
+      <h2>Get the news from Cobblecrest</h2>
+      <p>Get an email when new free session plans and guides go up. There is no set schedule. You can unsubscribe at any time.</p>
+      <form class="signup" action="https://app.kit.com/forms/10294389/subscriptions" method="post">
+        <label class="sr" for="signup-email">Email address</label>
+        <input id="signup-email" class="signup-input" name="email_address" type="email" autocomplete="email" placeholder="Your email address" required>
+        <button class="btn btn-secondary" type="submit"><span class="ico" style="--i:url(/assets/icons/mail.svg)"></span>Sign up</button>
+      </form>
+      <p class="signup-msg small" role="status" aria-live="polite"></p>
+      <p class="small muted">You must be 13 or older to sign up. Kit, the email service, will send a message asking you to confirm. See the <a href="/privacy/">privacy page</a> for what is kept.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  var f = document.querySelector("form.signup");
+  if (!f || !window.fetch) return;
+  var msg = document.querySelector(".signup-msg");
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var b = f.querySelector("button");
+    b.disabled = true;
+    msg.textContent = "Signing you up.";
+    fetch(f.action, { method: "POST", body: new FormData(f), headers: { Accept: "application/json" } })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.status === "success") {
+          msg.textContent = "Almost done. Check your email and click the link to confirm.";
+          f.reset();
+        } else if (d && d.status === "quarantined" && d.url) {
+          window.location.href = d.url;
+        } else {
+          msg.textContent = "That didn't go through. Check the address and try again.";
+        }
+      })
+      .catch(function () { f.submit(); })
+      .then(function () { b.disabled = false; });
+  });
+})();
+</script>

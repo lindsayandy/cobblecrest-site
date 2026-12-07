@@ -19,8 +19,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..900&family=EB+Garamond:ital,wght@0,400..800;1,400..700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400;1,700&family=Alegreya+Sans+SC:wght@400;500;700;800&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap">
-<link rel="stylesheet" href="/css/tokens.css?v=3a89f73a">
-<link rel="stylesheet" href="/css/site.css?v=3a89f73a">
+<link rel="stylesheet" href="/css/tokens.css?v=b08912a9">
+<link rel="stylesheet" href="/css/site.css?v=b08912a9">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page content</a>
@@ -84,6 +84,51 @@
     </div>
   </div>
 </section>
+
+<section class="band band-sunken" id="news">
+  <div class="wrap">
+    <div class="prose">
+      <span class="eyebrow">By email</span>
+      <h2>Get the news from Cobblecrest</h2>
+      <p>Get an email when new free session plans and guides go up. There is no set schedule. You can unsubscribe at any time.</p>
+      <form class="signup" action="https://app.kit.com/forms/10294389/subscriptions" method="post">
+        <label class="sr" for="signup-email">Email address</label>
+        <input id="signup-email" class="signup-input" name="email_address" type="email" autocomplete="email" placeholder="Your email address" required>
+        <button class="btn btn-secondary" type="submit"><span class="ico" style="--i:url(/assets/icons/mail.svg)"></span>Sign up</button>
+      </form>
+      <p class="signup-msg small" role="status" aria-live="polite"></p>
+      <p class="small muted">You must be 13 or older to sign up. Kit, the email service, will send a message asking you to confirm. See the <a href="/privacy/">privacy page</a> for what is kept.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  var f = document.querySelector("form.signup");
+  if (!f || !window.fetch) return;
+  var msg = document.querySelector(".signup-msg");
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var b = f.querySelector("button");
+    b.disabled = true;
+    msg.textContent = "Signing you up.";
+    fetch(f.action, { method: "POST", body: new FormData(f), headers: { Accept: "application/json" } })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.status === "success") {
+          msg.textContent = "Almost done. Check your email and click the link to confirm.";
+          f.reset();
+        } else if (d && d.status === "quarantined" && d.url) {
+          window.location.href = d.url;
+        } else {
+          msg.textContent = "That didn't go through. Check the address and try again.";
+        }
+      })
+      .catch(function () { f.submit(); })
+      .then(function () { b.disabled = false; });
+  });
+})();
+</script>
 </main>
 
 <footer class="foot">
@@ -108,6 +153,7 @@
       <ul>
         <li><a href="mailto:cobblecrestchronicles@gmail.com">cobblecrestchronicles@gmail.com</a></li>
         <li><a href="https://stateofcomics.com/pages/d-d-registration">State of Comics game email list</a></li>
+        <li><a href="/#news">Email updates</a></li>
         <li><a href="https://discord.gg/f2ZK2TtGqE">Community Discord</a></li>
         <li><a href="https://www.patreon.com/cw/CobblecrestChronicles">Support on Patreon</a></li>
         <li><a href="/privacy/">Privacy</a></li>

@@ -190,3 +190,9 @@ h3 { font-family: var(--font-display); text-transform: uppercase; letter-spacing
 
 /* Links to a section (like /world/#archive) stop below the sticky header. */
 [id] { scroll-margin-top: calc(var(--bar-h) + 16px); }
+
+/* Email signup (Kit form on the home page) */
+.signup { display: flex; gap: var(--space-3); flex-wrap: wrap; margin: 0 0 var(--space-3); }
+.signup-input { flex: 1 1 260px; min-width: 0; font: inherit; color: var(--text-body); background: var(--surface-card); border: var(--border-control); border-radius: var(--radius-control); padding: 10px 14px; }
+.signup-input:focus { outline: none; box-shadow: var(--ring-focus); }
+.signup-msg { min-height: 1.4em; margin: 0 0 var(--space-3); }
