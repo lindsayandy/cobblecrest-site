@@ -12,7 +12,7 @@ Source files for cobblecrestchronicles.com. Claude edits these files when Andy a
 
 ## Cloudflare settings
 
-The site runs as a Cloudflare Worker named `cobblecrest-site`, the same kind of project as the Cobblecrest Archive. It serves the `site/` folder as plain files and has no server code. `wrangler.toml` holds the settings.
+The site runs as a Cloudflare Worker named `cobblecrest-site`, the same kind of project as the Cobblecrest Archive. It serves the `site/` folder as plain files. Its only server code is `worker/index.js`, which answers the waiting list addresses under `/api/waitlist/`. `wrangler.toml` holds the settings.
 
 | Setting (Worker, then Settings, then Builds) | Value |
 | --- | --- |
@@ -27,6 +27,17 @@ The built `site/` folder is saved in the repository, so Cloudflare does not need
 Live at https://cobblecrestchronicles.com since October 22, 2026. The Worker serves the bare address and www. A Cloudflare redirect rule sends www to the bare address with a 301, and "Always Use HTTPS" (SSL/TLS, Edge Certificates) sends plain http addresses to https. The domain's DNS is on Cloudflare (free plan); the registration stays at Squarespace. Cloudflare Web Analytics counts visits (automatic setup, no code in the pages). The test address https://cobblecrest-site.cobblecrest.workers.dev still works.
 
 Why a Worker and not Cloudflare Pages: in October 2026 Cloudflare's guidance says to use Workers for new projects, and new features go to Workers. Pages still works. Using a Worker keeps the site and the Archive on one system.
+
+## Waiting list
+
+The page at `/waitlist/` lets players join the waiting list for a full Monday session and check their place in line. Added December 19, 2026.
+
+- The list is in the Cloudflare D1 database `cobblecrest-waitlist` (id `57880950-4f24-43d8-bd6a-810ecdb5a07f`), bound to the Worker as `WAITLIST` in `wrangler.toml`.
+- Table `sessions`: one row per upcoming State of Comics session (`id` is the date as YYYY-MM-DD, `label` such as "Mon, Jan 4, 2027", `seats_left`). Only State of Comics sessions go here, never the homeschool tables.
+- Table `entries`: one row per person per session, with name, character, email, `created_at` (UTC), `source` (`form` or `square`), `status` (Waiting, Offered a seat, Seated or Declined) and `how` (a note on where the entry came from).
+- Place in line counts entries for the same session with status Waiting or Offered a seat that joined earlier.
+- The scheduled task "Cobblecrest waiting list watch" fills `sessions` from Square, adds people who missed a Square checkout, and keeps statuses in step with Andy's Claude Sheet "January 2027 waiting list". Andy changes statuses in that sheet.
+- The Worker never shows a name or an email. `/api/waitlist/spot` returns only places in line for the email typed.
 
 ## Undoing a change
 

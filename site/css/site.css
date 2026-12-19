@@ -196,3 +196,13 @@ h3 { font-family: var(--font-display); text-transform: uppercase; letter-spacing
 .signup-input { flex: 1 1 260px; min-width: 0; font: inherit; color: var(--text-body); background: var(--surface-card); border: var(--border-control); border-radius: var(--radius-control); padding: 10px 14px; }
 .signup-input:focus { outline: none; box-shadow: var(--ring-focus); }
 .signup-msg { min-height: 1.4em; margin: 0 0 var(--space-3); }
+
+/* Waiting list forms (/waitlist/) */
+.wl { display: grid; gap: var(--space-2); max-width: 460px; margin: 0 0 var(--space-4); }
+.wl label { font-family: var(--font-ui); font-size: var(--text-sm); font-weight: 700; color: var(--text-heading); margin-top: var(--space-2); }
+.wl input, .wl select { font: inherit; color: var(--text-body); background: var(--surface-card); border: var(--border-control); border-radius: var(--radius-control); padding: 10px 14px; width: 100%; min-width: 0; box-sizing: border-box; }
+.wl input:focus, .wl select:focus { outline: none; box-shadow: var(--ring-focus); }
+.wl .btn { margin-top: var(--space-3); justify-self: start; }
+.wl-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.wl-msg { font-family: var(--font-ui); min-height: 1.5em; }
+.wl-msg ul { margin: 0; }

@@ -1,8 +1,18 @@
-# Cobblecrest Chronicles website: a static site served by Cloudflare Workers (no server code).
+# Cobblecrest Chronicles website: plain pages served by Cloudflare Workers, plus a small
+# script (worker/index.js) that answers only the waiting list addresses under /api/waitlist/.
 # Cloudflare Workers Builds deploys this on every push to main with `npx wrangler deploy`.
 name = "cobblecrest-site"
+main = "worker/index.js"
 compatibility_date = "2026-10-01"
 
 [assets]
 directory = "./site"              # the finished pages written by tools/build.py
+binding = "ASSETS"
 not_found_handling = "404-page"   # unknown addresses get site/404.html with a 404 status
+run_worker_first = ["/api/*"]     # only the waiting list addresses reach the script
+
+# The waiting list (see the README section "Waiting list").
+[[d1_databases]]
+binding = "WAITLIST"
+database_name = "cobblecrest-waitlist"
+database_id = "57880950-4f24-43d8-bd6a-810ecdb5a07f"

@@ -1,0 +1,152 @@
+<!--
+title: Waiting list
+description: Join the waiting list for a full Monday session at State of Comics, and check your place in line.
+path: /waitlist/
+nav:
+-->
+<section class="pagehead">
+  <div class="wrap">
+    <span class="eyebrow">When a Monday session is full</span>
+    <h1>Waiting list</h1>
+    <p class="lead">Each Monday session has six seats. When one is full, add your name here. If a seat opens, Andy emails the first person in line.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split">
+    <div class="prose">
+      <h2>Join the list</h2>
+      <form class="wl" id="wl-join" novalidate>
+        <label for="wl-session">Session</label>
+        <select id="wl-session" name="session" required>
+          <option value="">Loading sessions</option>
+        </select>
+        <label for="wl-name">Your name</label>
+        <input id="wl-name" name="name" type="text" autocomplete="name" maxlength="80" required>
+        <label for="wl-character">Character name <span class="muted">(optional)</span></label>
+        <input id="wl-character" name="character" type="text" maxlength="80">
+        <label for="wl-email">Email address</label>
+        <input id="wl-email" name="email" type="email" autocomplete="email" maxlength="200" required>
+        <div class="wl-hp" aria-hidden="true"><label for="wl-website">Leave this empty</label><input id="wl-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <button class="btn btn-primary" type="submit"><span class="ico" style="--i:url(/assets/icons/mail.svg)"></span>Join the waiting list</button>
+      </form>
+      <p class="wl-msg" id="wl-join-msg" role="status" aria-live="polite"></p>
+
+      <div class="rule"><i></i></div>
+
+      <h2>Check your place</h2>
+      <p>Enter the email address you used. You will see your place in line for each session you are waiting on.</p>
+      <form class="wl" id="wl-spot" novalidate>
+        <label for="wl-spot-email">Email address</label>
+        <input id="wl-spot-email" name="email" type="email" autocomplete="email" maxlength="200" required>
+        <button class="btn btn-secondary" type="submit">Check my place</button>
+      </form>
+      <div class="wl-msg" id="wl-spot-msg" role="status" aria-live="polite"></div>
+    </div>
+
+    <aside class="aside">
+      <div class="card">
+        <span class="eyebrow">How it works</span>
+        <h3>First come, first served</h3>
+        <ul class="small">
+          <li>Your place in line goes by the time you join.</li>
+          <li>Join the list once for each session you want.</li>
+          <li>If a seat opens, Andy emails the first person in line with the sign-up link. You pay for your seat then, not now.</li>
+          <li>If you are going to miss a session you paid for, see the cancellation rules on the <a href="/play/">Play page</a>. A seat you give up goes to the next person in line.</li>
+          <li>You must be 13 or older to join. See the <a href="/privacy/">privacy page</a> for what is kept.</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<script>
+(function () {
+  if (!window.fetch) return;
+  var sel = document.getElementById("wl-session");
+  var joinForm = document.getElementById("wl-join");
+  var joinMsg = document.getElementById("wl-join-msg");
+  var spotForm = document.getElementById("wl-spot");
+  var spotMsg = document.getElementById("wl-spot-msg");
+
+  function ord(n) {
+    var s = ["th", "st", "nd", "rd"], v = n % 100;
+    return n + (s[(v - 20) % 10] || s[v] || s[0]);
+  }
+  function post(url, data) {
+    return fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) })
+      .then(function (r) { return r.json(); });
+  }
+  function text(el, t) { el.textContent = t; }
+
+  fetch("/api/waitlist/sessions").then(function (r) { return r.json(); }).then(function (d) {
+    sel.innerHTML = "";
+    var list = (d && d.sessions) || [];
+    if (!list.length) {
+      var o = document.createElement("option");
+      o.value = ""; o.textContent = "No upcoming sessions yet";
+      sel.appendChild(o);
+      return;
+    }
+    var first = document.createElement("option");
+    first.value = ""; first.textContent = "Pick a session";
+    sel.appendChild(first);
+    list.forEach(function (s) {
+      var o = document.createElement("option");
+      o.value = s.id;
+      o.textContent = s.label + (s.seats_left > 0 ? " (had open seats at last check)" : " (full)");
+      sel.appendChild(o);
+    });
+  }).catch(function () {
+    sel.innerHTML = '<option value="">Sessions did not load. Refresh the page.</option>';
+  });
+
+  joinForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var b = joinForm.querySelector("button");
+    var f = joinForm.elements;
+    if (!f.session.value) { text(joinMsg, "Please pick a session."); return; }
+    b.disabled = true;
+    text(joinMsg, "Adding you to the list.");
+    post("/api/waitlist/join", {
+      session: f.session.value, name: f.name.value, character: f.character.value,
+      email: f.email.value, website: f.website.value
+    }).then(function (d) {
+      if (d.error) { text(joinMsg, d.error); return; }
+      if (!d.label) { text(joinMsg, "You are on the list."); return; }
+      if (d.place) {
+        text(joinMsg, (d.already ? "You were already on the list for " : "You are on the list for ") + d.label +
+          ". You are " + ord(d.place) + " in line. If a seat opens, Andy will email you.");
+      } else {
+        text(joinMsg, "You are on the list for " + d.label + ". Your status is " + d.status + ".");
+      }
+      f.session.value = "";
+    }).catch(function () {
+      text(joinMsg, "That didn't go through. Please try again, or email Andy at cobblecrestchronicles@gmail.com.");
+    }).then(function () { b.disabled = false; });
+  });
+
+  spotForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var b = spotForm.querySelector("button");
+    b.disabled = true;
+    text(spotMsg, "Looking you up.");
+    post("/api/waitlist/spot", { email: spotForm.elements.email.value }).then(function (d) {
+      if (d.error) { text(spotMsg, d.error); return; }
+      var spots = d.spots || [];
+      if (!spots.length) { text(spotMsg, "That email is not on the waiting list for any upcoming session."); return; }
+      spotMsg.innerHTML = "";
+      var ul = document.createElement("ul");
+      spots.forEach(function (s) {
+        var li = document.createElement("li");
+        li.textContent = s.label + ": " + (s.place ? ord(s.place) + " in line" : s.status);
+        if (s.status === "Offered a seat") li.textContent += ". Andy has emailed you about an open seat.";
+        ul.appendChild(li);
+      });
+      spotMsg.appendChild(ul);
+    }).catch(function () {
+      text(spotMsg, "That didn't go through. Please try again.");
+    }).then(function () { b.disabled = false; });
+  });
+})();
+</script>
