@@ -18,6 +18,7 @@ Andy asks for changes in plain language. Make the change, rebuild, check it, and
 - **Kids.** Never name, describe or picture a homeschool student, and never name the homeschool organization.
 - **Player secrets.** Session plans are posted about three weeks after they run, with live secrets removed.
 - **Player data.** Link only tools that hold no player data. Loot Claims and Feat Forge show player and character names, so they stay off the public site.
+- **Waiting list.** `/waitlist/` and `worker/index.js` keep names and emails in the D1 database `cobblecrest-waitlist` (README section "Waiting list"). Never show a name or an email on the site, and never list homeschool sessions there. The scheduled task "Cobblecrest waiting list watch" fills its sessions from Square, so do not add sessions by hand. The privacy page describes what the list keeps, so update it if the list starts keeping anything new.
 - **Facts.** Prices, times, policies and addresses come from Andy or his records. Never invent one. If a fact is unknown, leave it out and ask.
 - **Guide updates.** Whenever the Player's Guide or Eddred's Regional Guide changes, refresh both copies in the same session, without being asked. One copy is the PDF on this site (steps under "Links worth knowing"). The other is the Cobblecrest Archive (`lindsayandy/cobblecrest-archive`, README section "When the Player's Guide or Regional Guide changes"). Then tell Andy both are done.
 
