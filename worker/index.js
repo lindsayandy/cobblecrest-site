@@ -71,6 +71,17 @@ async function join(request, env) {
     .prepare("SELECT id, session_id, created_at, status FROM entries WHERE session_id = ?1 AND lower(email) = ?2")
     .bind(s.id, email)
     .first();
+  if (!row) {
+    // Same name already on this session's list under another email (for example an entry
+    // added from a missed Square checkout). Keep the earlier place and take the new email.
+    row = await db
+      .prepare("SELECT id, session_id, created_at, status FROM entries WHERE session_id = ?1 AND lower(trim(name)) = lower(?2)")
+      .bind(s.id, name)
+      .first();
+    if (row) {
+      await db.prepare("UPDATE entries SET email = ?1 WHERE id = ?2").bind(email, row.id).run();
+    }
+  }
   let already = true;
   if (!row) {
     already = false;
