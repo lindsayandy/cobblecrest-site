@@ -50,6 +50,7 @@ nav:
         <h3>First come, first served</h3>
         <ul class="small">
           <li>Your place in line goes by the time you join.</li>
+          <li>You get an email that confirms your session and your place in line.</li>
           <li>Join the list once for each session you want.</li>
           <li>If a seat opens, Andy emails the first person in line with the sign-up link. You pay for your seat then, not now.</li>
           <li>If you are going to miss a session you paid for, see the cancellation rules on the <a href="/play/">Play page</a>. A seat you give up goes to the next person in line.</li>
@@ -116,7 +117,9 @@ nav:
       if (!d.label) { text(joinMsg, "You are on the list."); return; }
       if (d.place) {
         text(joinMsg, (d.already ? "You were already on the list for " : "You are on the list for ") + d.label +
-          ". You are " + ord(d.place) + " in line. If a seat opens, Andy will email you.");
+          ". You are " + ord(d.place) + " in line. " +
+          (d.emailed ? "A confirmation email is on its way. If you don't see it, check your spam folder. " : "") +
+          "If a seat opens, Andy will email you.");
       } else {
         text(joinMsg, "You are on the list for " + d.label + ". Your status is " + d.status + ".");
       }

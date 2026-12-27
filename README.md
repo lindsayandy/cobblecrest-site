@@ -12,7 +12,7 @@ Source files for cobblecrestchronicles.com. Claude edits these files when Andy a
 
 ## Cloudflare settings
 
-The site runs as a Cloudflare Worker named `cobblecrest-site`, the same kind of project as the Cobblecrest Archive. It serves the `site/` folder as plain files. Its only server code is `worker/index.js`, which answers the waiting list addresses under `/api/waitlist/`. `wrangler.toml` holds the settings.
+The site runs as a Cloudflare Worker named `cobblecrest-site`, the same kind of project as the Cobblecrest Archive. It serves the `site/` folder as plain files. Its only server code is in `worker/`. `worker/index.js` answers the waiting list addresses under `/api/waitlist/`. `wrangler.toml` holds the settings.
 
 | Setting (Worker, then Settings, then Builds) | Value |
 | --- | --- |
@@ -37,6 +37,8 @@ The page at `/waitlist/` lets players join the waiting list for a full Monday se
 - Table `entries`: one row per person per session, with name, character, email, `created_at` (UTC), `source` (`form` or `square`), `status` (Waiting, Offered a seat, Seated or Declined) and `how` (a note on where the entry came from).
 - Place in line counts entries for the same session with status Waiting or Offered a seat that joined earlier.
 - The scheduled task "Cobblecrest waiting list watch" fills `sessions` from Square, adds people who missed a Square checkout, and keeps statuses in step with Andy's Claude Sheet "January 2027 waiting list". Andy changes statuses in that sheet.
+- Confirmation email (added December 27, 2026): when someone joins on the website, `worker/email.js` emails them their session and place in line through Resend (free plan, 100 emails a day). It sends from `waitlist@cobblecrestchronicles.com`, and replies go to cobblecrestchronicles@gmail.com. The key is the Worker secret `RESEND_API_KEY`. Without the key, joining still works and no email goes out. Joining again under the same email sends nothing new. People added from Square do not get this email.
+- Table `confirmations`: one row per email attempt (`entry_id`, `sent_at`). It holds no address. The Worker uses it to stop at 50 emails a day and 3 per entry.
 - The Worker never shows a name or an email. `/api/waitlist/spot` returns only places in line for the email typed.
 
 ## Undoing a change

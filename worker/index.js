@@ -5,6 +5,8 @@
 // The nightly "Cobblecrest waiting list watch" task fills the sessions table from
 // Square and keeps statuses in step with Andy's waiting list sheet.
 
+import { sendConfirmation } from "./email.js";
+
 const ACTIVE = "('Waiting','Offered a seat')";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -67,6 +69,7 @@ async function join(request, env) {
   const s = await db.prepare("SELECT id, label FROM sessions WHERE id = ?1 AND id >= ?2").bind(sessionId, todayET()).first();
   if (!s) return json({ error: "Please pick a session from the list." }, 400);
 
+  let emailChanged = false;
   let row = await db
     .prepare("SELECT id, session_id, created_at, status FROM entries WHERE session_id = ?1 AND lower(email) = ?2")
     .bind(s.id, email)
@@ -80,6 +83,7 @@ async function join(request, env) {
       .first();
     if (row) {
       await db.prepare("UPDATE entries SET email = ?1 WHERE id = ?2").bind(email, row.id).run();
+      emailChanged = true;
     }
   }
   let already = true;
@@ -98,7 +102,13 @@ async function join(request, env) {
       .first();
   }
   const active = row.status === "Waiting" || row.status === "Offered a seat";
-  return json({ ok: true, already, label: s.label, status: row.status, place: active ? await place(db, row) : null });
+  const n = active ? await place(db, row) : null;
+  // Email a new entry, or an entry that just got a new address. Joining twice sends nothing new.
+  const emailed =
+    n && (!already || emailChanged)
+      ? await sendConfirmation(env, { entryId: row.id, email, name, label: s.label, place: n })
+      : false;
+  return json({ ok: true, already, label: s.label, status: row.status, place: n, emailed });
 }
 
 async function spot(request, env) {
