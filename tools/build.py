@@ -14,8 +14,9 @@ import html
 import re
 import shutil
 import sys
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
@@ -62,6 +63,40 @@ def footnav_html(indent):
     return "\n".join(f'{indent}<li><a href="{href}">{label}</a></li>' for _, label, href in NAV)
 
 
+SOC_LIST = '<a href="https://stateofcomics.com/pages/d-d-registration">State of Comics game email list</a>'
+NEXT_DATE = "The next date will be posted here as soon as it is set."
+
+
+def signup_notice():
+    """The box that says when the next sign-up links go out, from src/next-links.txt."""
+    info = {}
+    for line in (SRC / "next-links.txt").read_text(encoding="utf-8").splitlines():
+        if line.strip() and not line.startswith("#"):
+            k, _, v = line.partition(":")
+            info[k.strip()] = v.strip()
+    month, sends = info.get("month", ""), info.get("sends", "")
+    if bool(month) != bool(sends):
+        sys.exit("next-links.txt: fill in both month and sends, or neither")
+    head = '<div class="note" id="next-links">\n<span class="eyebrow">Next sign-up links</span>\n'
+    if not sends:
+        return (f"{head}<p>{NEXT_DATE} The links go out by email to the {SOC_LIST}.</p>\n</div>")
+    try:
+        at = datetime.strptime(sends, "%Y-%m-%d %H:%M").replace(tzinfo=ZoneInfo("America/New_York"))
+    except ValueError:
+        sys.exit("next-links.txt: write sends like 2027-01-23 11:00")
+    month = html.escape(month)
+    day = f"{at:%A, %B} {at.day}"
+    clock = f"{at.hour % 12 or 12}" + (f":{at:%M}" if at.minute else "") + (" a.m." if at.hour < 12 else " p.m.")
+    return (f"{head}"
+            f'<p data-links="before">Sign-up links for {month} go out on <strong>{day} at {clock}</strong> Eastern time. '
+            f"They go by email to the {SOC_LIST}. Join that list before then to get them.</p>\n"
+            f'<p data-links="after" hidden>Sign-up links for {month} went out on {day}. '
+            f"Check your email from State of Comics. {NEXT_DATE}</p>\n"
+            f"<script>if (Date.now() >= {int(at.timestamp())}000) "
+            'document.querySelectorAll("[data-links]").forEach(function (p) { p.hidden = p.dataset.links === "before"; });</script>\n'
+            "</div>")
+
+
 def main():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -73,6 +108,7 @@ def main():
         h.update(css.read_bytes())
     version = h.hexdigest()[:8]
 
+    notice = signup_notice()
     layout = (SRC / "layout.html").read_text(encoding="utf-8")
     pages = sorted((SRC / "pages").glob("*.html"))
     paths = []
@@ -88,7 +124,8 @@ def main():
                .replace("{{year}}", str(date.today().year))
                .replace("{{nav}}", nav_html(meta.get("nav", ""), "      "))
                .replace("{{footnav}}", footnav_html("        "))
-               .replace("{{content}}", body.strip("\n")))
+               .replace("{{content}}", body.strip("\n"))
+               .replace("{{signup_notice}}", notice))
         leftover = re.findall(r"\{\{[a-z_]+\}\}", out)
         if leftover:
             sys.exit(f"{page.name}: unfilled placeholders {leftover}")
