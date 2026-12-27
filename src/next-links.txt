@@ -1,0 +1,8 @@
+# The next State of Comics sign-up email, shown on the Play and Waiting list pages.
+# Fill in both lines each month, then run tools/build.py. Leave them blank when no date is set.
+#   month: February
+#   sends: 2027-01-23 11:00        (Eastern time, 24-hour clock)
+# After that time passes, the pages say on their own that the links have gone out.
+# Never put the sign-up links here. They come out in the State of Comics email first.
+month:
+sends:

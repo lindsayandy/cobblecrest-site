@@ -42,6 +42,10 @@ The page at `/waitlist/` lets players join the waiting list for a full Monday se
 - Advance notice (added December 27, 2026): an optional checkbox on the form signs the person up to the Kit form "Advance notice". Its number goes in `data-kit-form` in `src/pages/waitlist.html`. Kit holds that list and handles confirming and unsubscribing, and nothing about it is stored in the database. The notice gives only the date and time that the State of Comics email goes out, never the sign-up links. When sending, pick only that form's subscribers, and leave them out of plan and guide news unless they signed up for that too.
 - The Worker never shows a name or an email. `/api/waitlist/spot` returns only places in line for the email typed.
 
+## The next sign-up links date
+
+The Play and Waiting list pages have a box that says when the next State of Comics sign-up email goes out. It gives everyone the same notice the Discord players get. To update it, fill in the month and the send time in `src/next-links.txt`, run `python3 tools/build.py` and publish. Do it at the same time as the Discord post. After the send time passes, the box changes on its own to say the links went out. Never put the sign-up links in it.
+
 ## Undoing a change
 
 GitHub keeps every version of every file. Any change can be undone by restoring the earlier version, and Cloudflare then republishes the site.
