@@ -27,10 +27,16 @@ nav:
         <input id="wl-character" name="character" type="text" maxlength="80">
         <label for="wl-email">Email address</label>
         <input id="wl-email" name="email" type="email" autocomplete="email" maxlength="200" required>
+        <!-- data-kit-form is the number of the Kit form "Advance notice". With no number, the checkbox stays hidden. -->
+        <div class="wl-check" id="wl-notice-row" data-kit-form="" hidden>
+          <input id="wl-notice" name="notice" type="checkbox" aria-describedby="wl-notice-help">
+          <label for="wl-notice">Email me before sign-up links for new sessions go out <span class="muted">(optional)</span></label>
+          <p class="small muted" id="wl-notice-help">You get the date and time, about once a month. The links themselves come from the <a href="https://stateofcomics.com/pages/d-d-registration">State of Comics game email list</a>, so join that list too.</p>
+        </div>
         <div class="wl-hp" aria-hidden="true"><label for="wl-website">Leave this empty</label><input id="wl-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
         <button class="btn btn-primary" type="submit"><span class="ico" style="--i:url(/assets/icons/mail.svg)"></span>Join the waiting list</button>
       </form>
-      <p class="wl-msg" id="wl-join-msg" role="status" aria-live="polite"></p>
+      <div class="wl-msg" id="wl-join-msg" role="status" aria-live="polite"></div>
 
       <div class="rule"><i></i></div>
 
@@ -78,6 +84,31 @@ nav:
     return fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) })
       .then(function (r) { return r.json(); });
   }
+  // The advance notice list is kept in Kit, which asks the person to confirm by email.
+  var noticeRow = document.getElementById("wl-notice-row");
+  var kitForm = noticeRow.getAttribute("data-kit-form");
+  if (kitForm) noticeRow.hidden = false;
+  function askForNotice(email) {
+    var line = document.createElement("p");
+    line.textContent = "Signing you up for advance notice.";
+    joinMsg.appendChild(line);
+    var data = new FormData();
+    data.append("email_address", email);
+    fetch("https://app.kit.com/forms/" + kitForm + "/subscriptions", { method: "POST", body: data, headers: { Accept: "application/json" } })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.status === "success") {
+          line.textContent = "For advance notice of new sign-up links, check your email for a second message and click the link to confirm.";
+        } else if (d && d.status === "quarantined" && /^https:\/\//.test(d.url || "")) {
+          line.textContent = "Advance notice needs one more step. ";
+          var a = document.createElement("a");
+          a.href = d.url; a.textContent = "Finish signing up";
+          line.appendChild(a);
+        } else { throw new Error("kit"); }
+      }).catch(function () {
+        line.textContent = "The advance notice signup didn't go through. You are still on the waiting list. Email Andy at cobblecrestchronicles@gmail.com and he will add you.";
+      });
+  }
   function text(el, t) { el.textContent = t; }
 
   fetch("/api/waitlist/sessions").then(function (r) { return r.json(); }).then(function (d) {
@@ -123,6 +154,8 @@ nav:
       } else {
         text(joinMsg, "You are on the list for " + d.label + ". Your status is " + d.status + ".");
       }
+      if (kitForm && f.notice.checked) askForNotice(f.email.value);
+      f.notice.checked = false;
       f.session.value = "";
     }).catch(function () {
       text(joinMsg, "That didn't go through. Please try again, or email Andy at cobblecrestchronicles@gmail.com.");
