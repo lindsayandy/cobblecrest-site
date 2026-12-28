@@ -4,6 +4,8 @@
 /register-to-play-here         /play/            301
 /dm-for-hire                   /hire/            301
 /the-world-of-cobblecrest      /world/           301
+/session-sign-up               /play/            301
+/corporate-team-building-leadership-training  /hire/  301
 # The Tools page was merged into The World on November 13, 2026. Shared links to it still work.
 /tools                         /world/#archive   301
 /tools/                        /world/#archive   301
